@@ -49,7 +49,7 @@
 | 原生 800px | 640K px | ~35（C8b 档） | 基准 | — |
 | 原生 3000px | 8854 tok | 1.68 | — | —（30x 暴跌，排除大图路线） |
 
-质量评估方法见 METHODOLOGY.md（bigram 阶梯 + Qwen3-VL-Embedding-2B 图文/文文相似，500 图配对）。
+质量评估方法见 ../METHODOLOGY.md（bigram 阶梯 + Qwen3-VL-Embedding-2B 图文/文文相似，500 图配对）。
 
 ### 1.2 客户端预缩放
 
@@ -146,7 +146,7 @@ C1 -5.7% / C16s -7.4%。注意平台差异：在另一 ARM 平台（sm_121）上
 禁 flash-attention 的 split-KV + combine 两段式（原占 C1 kernel 时间 7.2%；combine 20.3us/次偏慢，
 head_dim 256）。**同机交错 A/B：C1 96.25→94.6ms = -1.7%**；C16/C128 噪声带内中性；质量 100/100 过。
 教训：早期跨时段 A/B 读出 -5~7%，同机交错复测仅 -1.7%——**跨时段基线漂移可达 ±2.4%，
-只有同机交错 A/B 有效**（见 METHODOLOGY.md）。
+只有同机交错 A/B 有效**（见 ../METHODOLOGY.md）。
 
 ### 4.3 CUBLASLT_WORKSPACE_SIZE=32MiB
 
