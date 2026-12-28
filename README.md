@@ -6,9 +6,11 @@ RTX 4090 (Ada, sm_89) 上小参数多模态模型推理优化的实验记录：�
 ## 工作负载
 
 - **模型**: 0.8B 参数视觉语言模型（Qwen3 系 0.8B 基座，GDN + full-attn 混合架构），GPTQ-Int4 量化变体
-- **任务**: 单图输入（800×800 源图）→ 中文描述生成（max_tokens=70，thinking off）
+- **任务**: 单图输入 → 中文描述生成（max_tokens=70，thinking off）
 - **采样**: temperature 0.7 / top_p 0.8 / top_k 20 / presence_penalty 1.5
-- **测试集**: 固定 500 张商品图；视觉 token 预算 = 像素面积 / 1024（1 视觉 token = 32×32 px，patch16 × merge2）
+- **测试集**: 500 张商品图，**随机抽样自 Noah-Wukong 开源数据集**（wanng/wukong100m 公开中文图文语料，
+  seed 42；其中 29 张超过官方 1280 视觉 token 预算的图已等比缩放至 ≤1,310,720 px²）；
+  视觉 token 预算 = 像素面积 / 1024（1 视觉 token = 32×32 px，patch16 × merge2）
 - **引擎**: vLLM 0.36.0（torch 2.14.0+cu130），gpu-memory-utilization 0.30，max-model-len 8192，
   prefix cache 与 mm-processor cache 均关闭（避免缓存命中造成的延迟虚低）
 

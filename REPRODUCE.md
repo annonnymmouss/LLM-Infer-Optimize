@@ -10,7 +10,8 @@
 
 ## 2. 数据准备
 
-- 测试集：固定 500 张商品图（800×800 源）+ manifest（idx/url/w/h）
+- 测试集：500 张商品图，随机抽样自 Noah-Wukong 开源数据集（wanng/wukong100m 分片，seed 42；
+  29 张超过 1280 视觉 token 预算的图等比缩放至 ≤1,310,720 px²）+ manifest（idx/url/w/h）
 - 视觉预算目录：按 token 预算预缩放（`prescale_budgets.py <N>`）——
   cv2 bilinear + smart_resize(factor=32, 面积预算 N×1024 px, f32 舍入对齐服务端语义)，
   生成 `data/images<N>/`；客户端预缩放使服务端零预处理（C16b -11.6%~-12.8%）

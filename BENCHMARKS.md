@@ -1,6 +1,7 @@
 # 客观数据表
 
-全部数据：RTX 4090 (sm_89)，vLLM 0.36.0，500 图固定测试集，max_tokens=70，
+全部数据：RTX 4090 (sm_89)，vLLM 0.36.0，500 图固定测试集（Noah-Wukong 开源数据集抽样，见 README），
+max_tokens=70，
 temp 0.7 / top_p 0.8 / top_k 20 / presence_penalty 1.5，双缓存关闭。
 "主测机/复验机" = 两台独立 RTX 4090 机器；跨机复验差异 ±6.1% 以内（§8）。
 延迟单位 ms（mean，另注分位数），吞吐单位 img/s。C1/C4/C16 = 并发数；
