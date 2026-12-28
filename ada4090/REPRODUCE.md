@@ -1,6 +1,8 @@
 # 复现步骤
 
 占位约定：`$WB` = 工作目录根（含 models/ data/ scripts/ results/ venv/）。
+本文引用的可执行资产随仓库收录于 `ada4090/scripts/`（索引见其 README.md）；
+下文命令中 `scripts/` 即 `$WB` 下的脚本目录——从仓库复制过去或软链均可。
 
 ## 1. 环境
 
@@ -61,20 +63,24 @@ python scripts/bench_client.py --base-url http://localhost:8100 --model target \
 | `vllm/model_executor/layers/logits_processor.py` | FP8 lm_head（RowWise `_scaled_mm`，tied 权重只读量化）+ 词表裁剪（行切片→FP8→scatter 回全词表零张量，集外 logits=0） | grep 标记字符串 |
 | `vllm/vllm_flash_attn/flash_attn_interface.py` | FA2 num_splits=1（禁 split-KV+combine） | `grep -c VLLM_NS1_PATCH` = 1 |
 
-补丁以确定性脚本重放（幂等，支持 --revert）；队列脚本内启动前 grep 验证标记存在。
+补丁以确定性脚本重放（幂等，支持 --revert）：`scripts/apply_lmhead_fp8.py <venv>`
+（logits_processor.py 三 hunk，锚点为 vllm 0.36.0 原版）与 `scripts/apply_ns1.py <venv>`
+（flash_attn_interface.py）；队列脚本内启动前 grep 验证标记存在。
 已知边界：集外 logits=0 的设计在"集内正 logits < top_k 个数"的极端分布下存在采样到
 集外 token 的理论尾风险，可改 -inf 掩码消除（一行）。
 
 ## 6. 质量与审计脚本
 
+以下脚本均收录于 `scripts/`（见其 README.md）：
+
 - `eval_embedding_quality_500.py`：500 图配对 embedding 评估——
   Qwen3-VL-Embedding-2B（last-token pooling + L2），**float32 累加**（bf16 会塌缩 4 位小数差异），
   输出图文相似 mean/p10/min + 文文漂移 + 跨图 sanity
-- bigram 阶梯：vs 参考档 + 参考档重跑噪声带；**同机**独立重跑校准底线
+- `compare_quality.py`：bigram 阶梯（vs 参考档 + 参考档重跑噪声带）；**同机**独立重跑校准底线
   （temp 0.7 底线 ≈ bigram 0.52 / identical 24%，跨机对比无效）
-- 覆盖审计（lm_head）：未裁剪 head 生成 → 重分词 → 集外 id/位置率/caption 率；
+- `coverage_audit.py`：覆盖审计（lm_head）——未裁剪 head 生成 → 重分词 → 集外 id/位置率/caption 率；
   语料覆盖 = 语料 BPE 词表 ∩ 集外 id
-- 词表构建：观测并集（N 条生成）∪ 审计集外 ∪ 领域语料词表；
+- `build_v3.py`：词表构建——观测并集（N 条生成）∪ 审计集外 ∪ 领域语料词表；
   领域语料可用公开中文图文数据集文本分片（315 万行级 → ~70k BPE id）；
   速度对词表大小中性（5k/71k/全词表同档），覆盖最大化无代价
 

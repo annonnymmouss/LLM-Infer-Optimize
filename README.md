@@ -41,11 +41,13 @@
 ├── ada4090/             # RTX 4090（Ada, sm_89）篇
 │   ├── OPTIMIZATION.md  #   方法全目录：24 项操作（10 采纳 + 14 否决/关闭）
 │   ├── BENCHMARKS.md    #   客观数据表：引擎矩阵、预算轴、到达模式、质量评估
-│   └── REPRODUCE.md     #   复现步骤：环境、启动参数、补丁位置
+│   ├── REPRODUCE.md     #   复现步骤：环境、启动参数、补丁位置
+│   └── scripts/         #   可执行资产：基准客户端、补丁重放、词表构建、质量评估
 └── gb10/                # GB10（DGX Spark 级, sm_121a）篇
     ├── OPTIMIZATION.md  #   方法全目录：NVFP4 选型、lm_head WMMA 回退病理、工程事故
     ├── BENCHMARKS.md    #   客观数据表：引擎×量化矩阵、kernel 分解、微基准
-    └── REPRODUCE.md     #   复现步骤：fa .so 移植、内存防护、基准协议
+    ├── REPRODUCE.md     #   复现步骤：fa .so 移植、内存防护、基准协议
+    └── scripts/         #   可执行资产：数据准备、量化、启动、套件、门控/遥测
 ```
 
 阅读路径：

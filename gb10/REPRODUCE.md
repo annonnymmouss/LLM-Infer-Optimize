@@ -1,6 +1,8 @@
 # GB10 平台复现步骤
 
 占位约定：`$WB` = 工作目录根（含 models/ data/ scripts/ venv/）。
+本文引用的可执行资产随仓库收录于 `gb10/scripts/`（索引见其 README.md）；
+下文命令中 `scripts/` 即 `$WB` 下的脚本目录——从仓库复制过去或软链均可。
 平台：NVIDIA GB10（DGX Spark 级，aarch64 / sm_121a），CUDA 13.0，121.6GB 统一内存。
 模型：0.8B 参数 Qwen3 系基座 VLM（GDN + full-attn 混合，tied embeddings）。
 
@@ -87,7 +89,7 @@ bash scripts/run_quality.sh vllm036-nvfp4-vis512 8100 \
 - poisson 到达间隔公式：`mean_ms = 1.25 × W_C / C`（80% 负载），不是 1250×
 - GPU 门控：轮前等待共存服务空闲；轮内 2Hz 监测 util/时钟/功耗/共存进程 CPU
   （GB10 上 nvidia-smi 显存字段报 N/A，监测器需宽容解析；util 字段可靠）
-- 报告聚合：`python scripts/make_final_report.py`
+- 报告聚合：对 `results/bench_*.json` 逐文件取 aggregate 段汇总（mean/p99/吞吐/成功率）
 
 ## 5. 其他引擎复现（对照用）
 
